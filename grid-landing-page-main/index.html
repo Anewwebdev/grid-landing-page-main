@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"> <!-- displays site properly based on user's device -->
+
+  <link rel="icon" type="image/png" sizes="32x32" href="./assets/images/favicon-32x32.png">
+
+  <title>Frontend Mentor | Grid landing page</title>
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Nav -->
+   <header>
+    <nav class="navbar" aria-label="Main Navigation">
+    <p class="brand">
+      <img src="./assets/images/favicon-32x32.png" alt="" class="brand-icon">
+      Bridge Collective
+    </p>
+
+    <details class="menu">
+        <summary class="hamburger" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+        </summary>
+
+        <ul>
+            <li><a href="about.html">About</a></li>
+            <li><a href="work.html">Our Work</a></li>
+            <li><a href="partners.html">Partners</a></li>
+            <li><a href="report.html">Annual Report</a></li>
+            <li><a href="donate.html">Donate</a></li>
+        </ul>
+    </details>
+    </nav>
+   </header>
+   
+   <main>
+    <!-- Hero -->
+    <section class="hero">
+      <h1>A classroom for every child.</h1>
+      <p>We fund the schools, train the teachers, and measure what works — so every child we reach today becomes a graduate tomorrow.</p>
+    </section>
+    
+    <!-- Stats -->
+     <section class="stats">
+      <div class="stat-card">
+        <div class="stat-header">
+          <img src="./assets/images/icon-sparkle.svg" alt="" class="stat-icon">
+          <h2 data-target="2400000" data-format="millions">2.4M</h2>
+        </div>
+
+        <div class="stat-content">
+          <p>Students reached</p>
+          <p>Across 31 countries since 2011.</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <img src="./assets/images/icon-plus.svg" alt="" class="stat-icon">
+          <h2 data-target="1284" data-format="integer">1,284</h2>
+        </div>
+
+        <div class="stat-content">
+          <p>Schools partnered</p>
+          <p>In 14 countries, from Kenya to Guatemala.</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <img src="./assets/images/icon-arrow-right.svg" alt="" class="stat-icon">
+          <h2 data-target="38000" data-format="thousands">38K</h2>
+        </div>
+
+        <div class="stat-content">
+          <p>Teachers trained</p>
+          <p>Equipped with modern tools and methodology.</p>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-header">
+          <img src="./assets/images/icon-trending-up.svg" alt="" class="stat-icon">
+          <h2 data-target="3.1" data-format="multiplier">3.1×</h2>
+        </div>
+
+        <div class="stat-content">
+          <p>Graduation lift</p>
+          <p>Partner schools outperform national averages 3x.</p>
+        </div>
+      </div>
+     </section>
+   </main>
+  
+  <!-- Footer -->
+   <footer>
+    <p>© 2026 Bridge Collective</p>
+    <p>Registered charity 12345678</p>
+   </footer>
+
+  <div class="attribution">
+    Challenge by <a href="https://www.frontendmentor.io?ref=challenge" target="_blank" rel="noopener noreferrer">Frontend Mentor</a>.
+    Coded by <a href="#">Anna</a>.
+  </div>
+
+  <script>
+    const cards = document.querySelectorAll('.stat-card');
+    cards.forEach(card => {
+      card.addEventListener('click', () => {
+        cards.forEach(c => c.classList.remove('selected')); 
+        card.classList.add('selected');
+      });
+    });
+  </script>
+
+  <script>
+    const menu = document.querySelector('.menu');
+    const hamburger = menu.querySelector('.hamburger');
+    menu.addEventListener('keydown', (event) => {
+      if (!menu.open) return; 
+      if (event.key === 'Escape') {
+        menu.open = false; 
+        hamburger.focus(); 
+        return;
+      } 
+      if (event.key != 'Tab') return; 
+      const focusable = [hamburger, ...menu.querySelectorAll('a[href]')]; 
+      const first = focusable[0]; 
+      const last = focusable[focusable.length -1]; 
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault(); 
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault(); 
+        first.focus();
+      }
+    });
+  </script>
+
+  <script>
+    const counters = document.querySelectorAll('[data-target]');
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function formatStat(value, format) {
+        switch (format) {
+            case 'millions':
+                return (value / 1000000).toFixed(1) + 'M';
+
+            case 'thousands':
+                return Math.round(value / 1000) + 'K';
+
+            case 'multiplier':
+                return value.toFixed(1) + '×';
+
+            default:
+                return Math.round(value).toLocaleString('en-US');
+        }
+    }
+    counters.forEach(counter => {
+        const target = Number(counter.dataset.target);
+        const format = counter.dataset.format;
+        if (reduceMotion) {
+            counter.textContent = formatStat(target, format);
+            return;
+        }
+        const duration = 1500;
+        const start = performance.now();
+        function animate(now) {
+            const progress = Math.min((now - start) / duration, 1);
+            const value = target * progress;
+            counter.textContent = formatStat(value, format);
+            if (progress < 1) {
+                requestAnimationFrame(animate);
+            }
+        }
+        requestAnimationFrame(animate);
+    });
+  </script>
+
+  <script>
+        async function loadStats() {
+        try {
+            const response = await fetch('./stats.json');
+            if (!response.ok) {
+                throw new Error('Failed to load statistics');
+            }
+            const stats = await response.json();
+            console.log(stats);
+        } catch (error) {
+            console.error(error);
+        }
+    }
+    loadStats();
+  </script>
+</body>
+</html>
